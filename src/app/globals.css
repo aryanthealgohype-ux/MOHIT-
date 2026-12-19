@@ -1,26 +1,287 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "@heroui/styles";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-ivory: #f3eee4;
+  --color-paper: #faf7f1;
+  --color-ink: #0e0d0b;
+  --color-char: #1c1a17;
+  --color-champagne: #c6ad7f;
+  --color-bronze: #735c33; /* champagne dark enough for text on ivory */
+  --color-stone: #6b645a;
+  --color-mist: #b3ab9e; /* warm grey for text on black */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* HeroUI theme tokens */
+:root {
+  --background: #f3eee4;
+  --foreground: #0e0d0b;
+  --accent: #0e0d0b;
+  --accent-foreground: #f3eee4;
+  --focus: #9c814f;
+  --radius: 0.125rem;
+  --field-radius: 0px;
+  --field-background: transparent;
+  --field-shadow: none;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* Lenis does the easing itself */
+  html.lenis {
+    scroll-behavior: auto;
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+  section[id] {
+    scroll-margin-top: 4.5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums;
+}
+
+/* one heading size on phones, so no section shouts louder than the next */
+@media (max-width: 767px) {
+  main section h2.display,
+  main .h-section {
+    font-size: clamp(2.6rem, 12.5vw, 3.25rem);
+  }
+}
+
+/* underline-style form fields */
+.field {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgb(14 13 11 / 0.22);
+  background: transparent;
+  color: var(--color-ink);
+  padding-inline: 0;
+}
+.field:hover,
+.field:focus {
+  background: transparent;
+  border-bottom-color: #a4532f;
+}
+.field::placeholder {
+  color: rgb(107 100 90 / 0.7);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 45s linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100% !important;
+    justify-content: center;
+  }
+  .marquee > [aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* BookishBrainwaves: letters ripple when seen and on hover, a spark runs along the wave */
+.bb-letter {
+  transition: color 0.4s ease calc(var(--i) * 30ms);
+}
+.bb-title:hover .bb-letter {
+  color: #a47830;
+}
+.bb-play .bb-letter {
+  animation: bb-ripple 0.7s ease calc(var(--i) * 55ms + 0.2s);
+}
+.bb-title.bb-play:hover .bb-letter {
+  animation: bb-ripple-hover 0.7s ease calc(var(--i) * 45ms);
+}
+.bb-spark {
+  stroke-dasharray: 8 100;
+  stroke-dashoffset: 8;
+  opacity: 0;
+}
+.bb-title:hover .bb-spark {
+  opacity: 1;
+  animation: bb-spark 1.6s linear infinite;
+}
+.bb-dust {
+  position: absolute;
+  bottom: 38%;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #ffe2a8;
+  box-shadow: 0 0 10px 3px rgb(255 200 110 / 0.7);
+  opacity: 0;
+  animation: bb-dust 5.5s ease-out infinite;
+}
+@keyframes bb-ripple {
+  35% {
+    transform: translateY(-0.18em) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(0.03em) rotate(2deg);
+  }
+}
+/* a second name, so hovering restarts the ripple */
+@keyframes bb-ripple-hover {
+  35% {
+    transform: translateY(-0.2em) rotate(-5deg);
+  }
+  70% {
+    transform: translateY(0.04em) rotate(2deg);
+  }
+}
+@keyframes bb-spark {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes bb-dust {
+  20% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(14px, -190px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-letter,
+  .bb-spark,
+  .bb-dust {
+    animation: none !important;
+  }
+}
+
+/* opening screen (Splash.tsx): name on white, then a camera lens opens */
+.splash {
+  animation: splash-done 0s linear 5.2s forwards;
+}
+/* almost shut, a first peek, a small focus pull, then wide open */
+.splash-iris {
+  transform: scale(0.01);
+  animation: splash-iris 2.3s 2.8s forwards;
+}
+.splash-barrel {
+  animation: splash-sub 0.3s ease 2.8s backwards;
+}
+.splash-name {
+  animation: splash-leave 0.6s ease 2.5s forwards;
+}
+.splash-ring {
+  animation:
+    splash-ring-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards,
+    splash-ring-turn 3.2s linear forwards;
+}
+.splash-letter {
+  animation: splash-rise 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.splash-sub {
+  animation: splash-sub 0.9s ease 1.4s backwards;
+}
+@keyframes splash-done {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes splash-iris {
+  0% {
+    transform: rotate(0deg) scale(0.01);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  36% {
+    transform: rotate(40deg) scale(1.7);
+    animation-timing-function: ease-in-out;
+  }
+  52% {
+    transform: rotate(32deg) scale(1.45);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  100% {
+    transform: rotate(115deg) scale(9);
+  }
+}
+@keyframes splash-leave {
+  to {
+    opacity: 0;
+    transform: scale(1.12);
+    filter: blur(8px);
+  }
+}
+@keyframes splash-ring-in {
+  from {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+@keyframes splash-ring-turn {
+  to {
+    rotate: 40deg;
+  }
+}
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(6deg);
+    filter: blur(10px);
+  }
+}
+@keyframes splash-sub {
+  from {
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}
+
+/* music button equaliser */
+.eq-bar {
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+@keyframes eq {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none;
+  }
 }
